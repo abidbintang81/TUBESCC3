@@ -1,0 +1,131 @@
+<% layout('layout') %>
+<div class="max-w-7xl mx-auto px-6">
+  <div class="mb-8 text-center">
+    <h1 class="text-3xl font-bold">Keranjang</h1>
+    <p class="text-neutral-600">Tinjau dan atur item sewaan Anda sebelum checkout</p>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-4" id="cart-items"></div>
+    <aside class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm h-fit" id="cart-summary">
+      <h3 class="text-lg font-semibold mb-3">Ringkasan</h3>
+      <div class="space-y-3 mb-3">
+        <div>
+          <label class="block text-sm text-neutral-700">Mulai Sewa</label>
+          <input type="date" id="rent-start" class="mt-1 w-full rounded-md border-neutral-200 bg-neutral-50 p-2" />
+        </div>
+        <div>
+          <label class="block text-sm text-neutral-700">Selesai Sewa</label>
+          <input type="date" id="rent-end" class="mt-1 w-full rounded-md border-neutral-200 bg-neutral-50 p-2" />
+        </div>
+        <div class="text-xs text-neutral-600" id="rent-days-info">Durasi: - hari</div>
+      </div>
+      <div class="flex items-center justify-between py-2">
+        <span class="text-neutral-700">Subtotal</span>
+        <span class="font-semibold" data-subtotal>Rp 0</span>
+      </div>
+      <div class="flex items-center justify-between py-2">
+        <span class="text-neutral-700">Biaya Layanan</span>
+        <span class="font-semibold" data-fee>Rp 5.000</span>
+      </div>
+      <div class="border-t border-neutral-200 my-3"></div>
+      <div class="flex items-center justify-between py-2">
+        <span class="text-neutral-900 font-semibold">Total</span>
+        <span class="text-blue-700 font-bold" data-total>Rp 5.000</span>
+      </div>
+      <form method="POST" action="/checkout" id="checkout-post" class="mt-4">
+        <input type="hidden" name="cart_payload" id="cart-payload" />
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 bg-blue-600 text-white hover:bg-blue-700">Lanjutkan ke Checkout →</button>
+      </form>
+    </aside>
+  </div>
+</div>
+<script>
+  (function(){
+    const formatIDR = (n) => new Intl.NumberFormat('id-ID').format(n);
+    const getCartLS = () => { try { return JSON.parse(localStorage.getItem('cart') || '[]'); } catch { return []; } };
+    const saveCartLS = (cart) => localStorage.setItem('cart', JSON.stringify(cart));
+    const container = document.getElementById('cart-items');
+    const items = getCartLS();
+    const itemHTML = (it) => `
+      <div class="group bg-white p-5 rounded-2xl border ${it.selected ? 'border-blue-600 ring-2 ring-blue-400' : 'border-neutral-200'} shadow-sm flex gap-4 items-start" data-cart-item data-id="${it.id}" data-price="${it.price}">
+        <img src="${it.image}" alt="${it.name}" class="w-28 h-28 rounded-xl object-cover" />
+        <div class="flex-1">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-neutral-900">${it.name}</h3>
+              <div class="text-blue-700 font-semibold">Rp ${formatIDR(it.price)} / hari</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="text-neutral-500 hover:text-red-600" data-remove>Hapus</button>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-3">
+            <label class="text-sm text-neutral-600">Jumlah</label>
+            <div class="inline-flex items-center rounded-lg border border-neutral-200 overflow-hidden">
+              <button class="px-3 py-1 text-neutral-700 hover:bg-neutral-100" data-dec>-</button>
+              <input type="number" min="1" value="${it.qty || 1}" class="w-14 text-center py-1" data-qty />
+              <button class="px-3 py-1 text-neutral-700 hover:bg-neutral-100" data-inc>+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    container.innerHTML = items.map(itemHTML).join('');
+
+    const fee = 5000;
+    const subtotalEl = document.querySelector('[data-subtotal]');
+    const totalEl = document.querySelector('[data-total]');
+    const startEl = document.getElementById('rent-start');
+    const endEl = document.getElementById('rent-end');
+    const infoEl = document.getElementById('rent-days-info');
+    const getDays = () => {
+      const s = startEl?.value; const e = endEl?.value;
+      if (!s || !e) return 0;
+      const sd = new Date(s); const ed = new Date(e);
+      const diff = Math.floor((ed - sd)/(1000*60*60*24));
+      return Math.max(0, diff);
+    };
+    const recalc = () => {
+      const days = getDays();
+      if (infoEl) infoEl.textContent = `Durasi: ${days > 0 ? days : '-'} hari`;
+      const selectedEls = Array.from(document.querySelectorAll('[data-cart-item].ring-2'));
+      const subtotal = selectedEls.reduce((sum, el)=>{
+        const price = Number(el.getAttribute('data-price')||0);
+        const qty = Number(el.querySelector('[data-qty]')?.value || 1);
+        const d = days > 0 ? days : 0;
+        return sum + price * qty * d;
+      }, 0);
+      subtotalEl.textContent = `Rp ${formatIDR(subtotal)}`;
+      totalEl.textContent = `Rp ${formatIDR(subtotal + fee)}`;
+    };
+    document.querySelectorAll('[data-cart-item]').forEach((el)=>{
+      const dec = el.querySelector('[data-dec]'); const inc = el.querySelector('[data-inc]'); const qty = el.querySelector('[data-qty]'); const remove = el.querySelector('[data-remove]');
+      const id = el.getAttribute('data-id');
+      const persistQty = (val) => {
+        const cart = getCartLS();
+        const found = cart.find(i=>String(i.id)===String(id));
+        if (found) { found.qty = Math.max(1, Number(val||1)); saveCartLS(cart); }
+      };
+      if (dec) dec.addEventListener('click', ()=>{ qty.value = Math.max(1, Number(qty.value)-1); persistQty(qty.value); recalc(); });
+      if (inc) inc.addEventListener('click', ()=>{ qty.value = Number(qty.value)+1; persistQty(qty.value); recalc(); });
+      if (qty) qty.addEventListener('input', ()=>{ qty.value = Math.max(1, Number(qty.value||1)); persistQty(qty.value); recalc(); });
+      if (remove) remove.addEventListener('click', ()=>{ el.remove(); const cart = getCartLS().filter(i=>String(i.id)!==String(id)); saveCartLS(cart); recalc(); });
+      el.addEventListener('click', (ev)=>{ if (ev.target.closest('[data-dec],[data-inc],[data-qty],[data-remove],button,input,label')) return; el.classList.toggle('ring-2'); el.classList.toggle('ring-blue-400'); el.classList.toggle('border-blue-600'); const active = el.classList.contains('ring-2'); const cart = getCartLS(); const found = cart.find(i=>String(i.id)===String(id)); if (found) { found.selected = active; saveCartLS(cart); } recalc(); });
+    });
+    ['input','change'].forEach(ev=>{ startEl?.addEventListener(ev, recalc); endEl?.addEventListener(ev, recalc); });
+    recalc();
+
+    const form = document.getElementById('checkout-post');
+    form.addEventListener('submit', (e)=>{
+      const selectedEls = Array.from(document.querySelectorAll('[data-cart-item].ring-2'));
+      if (!selectedEls.length) { e.preventDefault(); alert('Anda harus memilih produk yang akan di-checkout terlebih dahulu.'); return; }
+      const startDate = startEl?.value || null; const endDate = endEl?.value || null;
+      if (!startDate || !endDate) { e.preventDefault(); alert('Anda harus mengisi tanggal mulai sewa dan selesai sewa terlebih dahulu.'); return; }
+      const sd = new Date(startDate); const ed = new Date(endDate);
+      const days = Math.floor((ed - sd)/(1000*60*60*24));
+      if (days < 1) { e.preventDefault(); alert('Tanggal selesai harus setelah tanggal mulai, minimal 1 hari.'); return; }
+      let cart = []; try { cart = JSON.parse(localStorage.getItem('cart')||'[]'); } catch {}
+      const payload = selectedEls.map(el=>{ const id = el.getAttribute('data-id'); const qty = Number(el.querySelector('[data-qty]')?.value || 1); const price = Number(el.getAttribute('data-price')||0); const name = el.querySelector('h3')?.textContent?.trim() || ''; const found = cart.find(i=>String(i.id)===String(id)); return { id, name: found?.name || name, price: Number(found?.price ?? price), qty, days, start_date: startDate, end_date: endDate, image: found?.image || null }; });
+      document.getElementById('cart-payload').value = JSON.stringify(payload);
+    });
+  })();
+</script>

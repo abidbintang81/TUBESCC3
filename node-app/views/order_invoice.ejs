@@ -1,0 +1,48 @@
+<% layout('layout') %>
+<div class="max-w-3xl mx-auto px-6 py-10">
+  <div class="bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <h1 class="text-2xl font-bold">Detail Pesanan</h1>
+      <a href="/history?q=<%= order.order_id %>" class="inline-flex items-center rounded-lg px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 text-sm">Cari di History Sewa</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div><div class="text-neutral-500">Kode Pesanan</div><div class="font-semibold"><%= order.order_id %></div></div>
+      <div><div class="text-neutral-500">Status</div><div class="font-semibold"><%= (order.transaction_status||'').toUpperCase() %></div></div>
+      <div><div class="text-neutral-500">Total Bayar</div><div class="font-semibold text-green-700">Rp <%= formatIDR(order.gross_amount||0) %></div></div>
+      <div><div class="text-neutral-500">Metode</div><div class="font-semibold"><%= (order.payment_type||'-').toUpperCase() %></div></div>
+    </div>
+    <% if (meta) { %>
+      <div class="border-t border-neutral-100 my-5"></div>
+      <h2 class="text-lg font-semibold mb-2">Produk & Periode Sewa</h2>
+      <div class="text-sm">
+        <div class="mb-2">Periode: <%= meta.start_date || '-' %> s/d <%= meta.end_date || '-' %></div>
+        <% if (Array.isArray(meta.items)) { %>
+          <div class="space-y-2">
+            <% meta.items.forEach(function(it){ %>
+              <div class="flex items-center justify-between">
+                <div><%= it.name %> <span class="text-neutral-500">— <%= it.qty %> unit × <%= it.days %> hari</span></div>
+                <div class="text-green-700">Rp <%= formatIDR(it.price) %>/hari</div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="mt-3 text-neutral-700">Subtotal: Rp <%= formatIDR((meta.subtotal ?? meta.subtotal) || 0) %>, Biaya Layanan: Rp <%= formatIDR((meta.serviceFee ?? meta.service_fee) || 0) %>, Total: <span class="font-semibold text-green-700">Rp <%= formatIDR(meta.total || 0) %></span></div>
+      </div>
+
+      <% if (meta.customer || meta.customer_name) { %>
+        <div class="border-t border-neutral-100 my-5"></div>
+        <h2 class="text-lg font-semibold mb-2">Data Penyewa</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+          <div><span class="text-neutral-500">Nama</span><div class="font-semibold"><%= (meta.customer?.name) || meta.customer_name || '-' %></div></div>
+          <div><span class="text-neutral-500">No. HP</span><div class="font-semibold"><%= (meta.customer?.phone) || meta.customer_phone || '-' %></div></div>
+          <div><span class="text-neutral-500">Email</span><div class="font-semibold"><%= (meta.customer?.email) || meta.customer_email || '-' %></div></div>
+          <div class="sm:col-span-2"><span class="text-neutral-500">Alamat</span><div class="font-semibold"><%= (meta.customer?.address) || meta.customer_address || '-' %></div></div>
+        </div>
+      <% } %>
+    <% } %>
+    <div class="mt-6 text-sm text-neutral-600">Simpan kode pesanan untuk melihat history di menu "History Sewa".</div>
+  </div>
+  <div class="mt-4 flex gap-4">
+    <a href="/" class="text-neutral-600 hover:text-neutral-800 text-sm">Kembali ke Beranda</a>
+  </div>
+</div>

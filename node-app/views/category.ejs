@@ -1,0 +1,58 @@
+<% layout('layout') %>
+<div class="max-w-7xl mx-auto px-6">
+  <div class="text-center">
+    <h2 class="text-2xl font-semibold">Category: <%= categoryName %></h2>
+  </div>
+  <% if (!items || !items.length) { %>
+    <p class="text-center text-neutral-700">Tidak ada item ditemukan untuk kategori <strong><%= categoryName %></strong>.</p>
+  <% } else { %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+    <% items.forEach(function(it){ %>
+      <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md transition">
+        <img src="<%= it.image %>" alt="<%= it.filename %>" class="w-full rounded-xl mb-3 object-cover h-48"/>
+        <h4 class="font-semibold text-neutral-900">
+          <%= it.brand || it.filename.replace(/[\_\-]/g,' ') %>
+        </h4>
+        <div class="mt-2 flex items-center justify-between">
+          <div class="text-blue-600 font-semibold">Rp <%= formatIDR(it.price) %></div>
+          <button class="inline-flex items-center justify-center rounded-lg w-9 h-9 bg-blue-600 text-white hover:bg-blue-700 cursor-pointer hover:scale-105 transition-all duration-200 text-sm" data-add-to-cart data-id="<%= it.filename %>" data-name="<%= it.brand || it.filename.replace(/[\_\-]/g,' ') %>" data-price="<%= it.price %>" data-image="<%= it.image %>" aria-label="Tambah ke Keranjang">+</button>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <div class="mt-7 text-center">
+    <a class="text-blue-700 hover:text-blue-800" href="/">&larr; Kembali ke Beranda</a>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-500">Barang berhasil ditambahkan ke keranjang!</div>
+</div>
+
+<script>
+  (function(){
+    const getCart = () => { try { return JSON.parse(localStorage.getItem('cart')||'[]'); } catch { return []; } };
+    const saveCart = (c) => localStorage.setItem('cart', JSON.stringify(c));
+    const showToast = (message) => {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = message;
+      t.classList.remove('opacity-0','pointer-events-none');
+      setTimeout(() => { t.classList.add('opacity-0','pointer-events-none'); }, 1800);
+    };
+    document.querySelectorAll('[data-add-to-cart]').forEach((btn)=>{
+      btn.addEventListener('click', function(){
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        const price = Number(btn.getAttribute('data-price')||0);
+        const image = btn.getAttribute('data-image');
+        const cart = getCart();
+        const existing = cart.find(i => String(i.id)===String(id));
+        if (existing) { existing.qty = (existing.qty||1)+1; }
+        else { cart.push({id, name, price, image, qty:1, selected:false}); }
+        saveCart(cart);
+        showToast('Barang berhasil ditambahkan ke keranjang!');
+      });
+    });
+  })();
+</script>

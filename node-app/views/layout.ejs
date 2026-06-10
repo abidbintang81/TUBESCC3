@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rent Sipedang (Node)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <% if (assets && assets.css) { %>
+      <link rel="stylesheet" href="<%= assets.css %>">
+    <% } %>
+    <% if (!(assets && assets.css)) { %>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter','Poppins','ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','Ubuntu','Cantarell','Noto Sans','sans-serif'] } } } };
+      </script>
+    <% } %>
+  </head>
+  <body class="font-sans text-neutral-900 bg-neutral-50">
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-neutral-100">
+      <div class="w-full px-6 md:px-8 flex items-center justify-between py-4">
+        <a href="/" class="inline-flex items-center gap-2 font-bold text-blue-600 text-lg">Rent Sipedang</a>
+        <nav class="hidden md:flex items-center gap-6 text-sm text-neutral-600">
+          <a href="/" class="hover:text-neutral-900">Beranda</a>
+          <a href="/categories" class="hover:text-neutral-900">Kategori</a>
+          <a href="/history" class="hover:text-neutral-900">History Sewa</a>
+          <a href="/cart" class="hover:text-neutral-900" title="Keranjang">🛒</a>
+        </nav>
+        <button id="mobile-nav-toggle" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-neutral-200 bg-white text-neutral-700">☰</button>
+      </div>
+      <div id="mobile-nav" class="md:hidden hidden px-6 pb-4">
+        <div class="rounded-2xl border border-neutral-200 bg-white shadow-sm p-3 flex flex-col gap-2 text-sm">
+          <a href="/" class="px-3 py-2 rounded-lg hover:bg-neutral-50">Beranda</a>
+          <a href="/categories" class="px-3 py-2 rounded-lg hover:bg-neutral-50">Kategori</a>
+          <a href="/history" class="px-3 py-2 rounded-lg hover:bg-neutral-50">History Sewa</a>
+          <a href="/cart" class="px-3 py-2 rounded-lg hover:bg-neutral-50">Keranjang</a>
+        </div>
+      </div>
+    </header>
+    <main class="w-full">
+      <%- body %>
+    </main>
+    <footer class="max-w-7xl mx-auto px-6 py-8 text-center text-neutral-500">
+      &copy; <%= new Date().getFullYear() %> Rent Sipedang — Copyright 2025.
+    </footer>
+    <% if (assets && assets.js) { %>
+      <script defer src="<%= assets.js %>"></script>
+    <% } %>
+    <script>
+      (function(){
+        var t = document.getElementById('mobile-nav-toggle');
+        var m = document.getElementById('mobile-nav');
+        if (t && m) { t.addEventListener('click', function(){ m.classList.toggle('hidden'); }); }
+      })();
+    </script>
+  </body>
+  </html>

@@ -1,0 +1,232 @@
+<% layout('layout') %>
+
+<div class="max-w-7xl mx-auto px-6">
+
+  <!-- HERO -->
+  <section class="bg-gradient-to-br from-blue-50 to-white rounded-xl p-12 text-center">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <svg class="w-12 h-12 text-blue-600" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2 L2 9 L5 22 L19 22 L22 9 L12 2 Z" stroke="currentColor" stroke-width="1.6" fill="none"/>
+        </svg>
+        <div class="text-left">
+          <div class="font-bold text-lg text-blue-600">Rent Sipedang</div>
+          <div class="text-sm text-neutral-600">Rental Peralatan Gunung</div>
+        </div>
+      </div>
+
+      <h1 class="text-4xl md:text-5xl font-semibold mb-3">
+        Sewa Peralatan Outdoor Berkualitas
+      </h1>
+      <p class="text-neutral-600 mb-6">
+        Dapatkan peralatan terbaik untuk petualangan Anda. Harga terjangkau, kualitas terjamin.
+      </p>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categories" class="py-12">
+    <div class="text-center">
+      <h2 class="text-2xl font-semibold">Kategori Terpopuler</h2>
+      <p class="text-neutral-600">Pilihan kategori peralatan terpopuler</p>
+    </div>
+
+    <div class="mt-4 max-w-5xl mx-auto px-0">
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] items-center gap-3">
+        <div class="relative">
+          <input id="category-search" type="text" placeholder="Cari kategori..."
+            class="w-full rounded-lg border border-neutral-200 bg-white text-neutral-900 px-4 py-2"
+          >
+          <span class="absolute right-3 top-2.5 text-neutral-400">🔎</span>
+        </div>
+        <a href="/categories" class="inline-flex items-center justify-center rounded-lg px-4 py-2 bg-blue-600 text-white hover:bg-blue-700">Lihat Semua</a>
+      </div>
+    </div>
+
+    <% const hasCategories = (typeof categories !== 'undefined' && Array.isArray(categories) && categories.length > 0); %>
+
+    <% if (hasCategories) { %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+        <% categories.forEach(function(cat){ %>
+          <% const _nm = String(cat.name || ''); const _icon = (function(n){ n = n.toLowerCase(); if(n.includes('tenda')) return '⛺'; if(n.includes('carrier') || n.includes('tas')) return '🎒'; if(n.includes('sepatu')) return '🥾'; if(n.includes('sleep')) return '🛌'; if(n.includes('kompor') || n.includes('gas')) return '🔥'; if(n.includes('lampu') || n.includes('head')) return '🔦'; return '🏔️'; })(_nm); %>
+          <% const _slug = String(cat.slug || ''); const _featured = ['carrier','tenda','matras','sleeping'].includes(_slug); %>
+          <% if (cat.slug) { %>
+            <a href="/category/<%= cat.slug %>"
+               class="block group bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md hover:border-blue-600 transition"
+               data-category-card
+               data-featured="<%= _featured ? 'true' : 'false' %>"
+               style="<%= _featured ? '' : 'display:none;' %>"
+               data-search-text="<%= (cat.name || '') + ' ' + (cat.description || '') %>">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200 flex items-center justify-center text-2xl">
+                  <%= _icon %>
+                </div>
+                <h4 class="font-semibold text-neutral-900"><%= cat.name %></h4>
+              </div>
+              <p class="text-neutral-600 mb-4">
+                <%= cat.description || 'Peralatan untuk kategori ini. Klik untuk melihat detail.' %>
+              </p>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1 text-sm text-neutral-600">
+                  <span class="text-blue-600">●</span>
+                  <%= cat.count ?? 0 %> item tersedia
+                </span>
+                <span class="inline-flex items-center gap-1 rounded-lg px-3 py-2 bg-blue-600 text-white hover:bg-blue-700 text-sm">
+                  Lihat <span>→</span>
+                </span>
+              </div>
+            </a>
+          <% } else { %>
+            <div
+              class="group bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md hover:border-blue-600 transition"
+              data-category-card
+              data-featured="false"
+              data-search-text="<%= (cat.name || '') + ' ' + (cat.description || '') %>">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-neutral-100 to-neutral-200 flex items-center justify-center text-2xl">
+                  <%= _icon %>
+                </div>
+                <h4 class="font-semibold text-neutral-900"><%= cat.name %></h4>
+              </div>
+              <p class="text-neutral-600 mb-4">
+                <%= cat.description || 'Peralatan untuk kategori ini.' %>
+              </p>
+              <div class="text-sm text-neutral-600"><%= cat.count ?? 0 %> item tersedia</div>
+            </div>
+          <% } %>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <!-- FALLBACK -->
+      <% const fallbackCats = [
+        {slug:'carrier', name:'Carrier & Tas', icon:'🎒'},
+        {slug:'tenda', name:'Tenda', icon:'⛺'},
+        {slug:'sepatu', name:'Sepatu Gunung', icon:'🥾'},
+        {slug:'sleeping', name:'Sleeping Bag', icon:'🛌'},
+        {slug:'gas', name:'Gas', icon:'🔥'},
+        {slug:'headlamp', name:'Headlamp', icon:'🔦'},
+        {slug:'lampu', name:'Lampu', icon:'🔦'},
+        {slug:'matras', name:'Matras', icon:'🛏️'},
+        {slug:'trekking', name:'Trekking Pole', icon:'🦯'},
+        {slug:'nesting', name:'Nesting', icon:'🍳'},
+        {slug:'flysheet', name:'Flysheet', icon:'🏕️'},
+        {slug:'hammock', name:'Hammock', icon:'🛌'},
+        {slug:'jas', name:'Jas Hujan', icon:'🌧️'},
+        {slug:'jaket', name:'Jaket', icon:'🧥'},
+        {slug:'sarung', name:'Sarung', icon:'🧣'},
+      ]; %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+        <% fallbackCats.forEach(function(fc){ %>
+          <% const _featured = ['carrier','tenda','matras','sleeping'].includes(fc.slug); %>
+          <a href="/category/<%= fc.slug %>" class="bg-white p-4 rounded-xl shadow hover:shadow-md hover:border-blue-600 border border-transparent transition block"
+             data-category-card data-featured="<%= _featured ? 'true' : 'false' %>" style="<%= _featured ? '' : 'display:none;' %>" data-search-text="<%= fc.name %> <%= fc.slug %>">
+            <div class="w-full h-28 bg-gradient-to-br from-neutral-100 to-neutral-200 rounded-lg mb-2 flex items-center justify-center text-3xl"><%= fc.icon %></div>
+            <h4 class="font-semibold text-neutral-900"><%= fc.name %></h4>
+            <small class="text-neutral-600">Klik untuk lihat</small>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- HOW -->
+  <section id="how" class="py-12">
+    <div class="text-center">
+      <h2 class="text-2xl font-semibold">Tata Cara Sewa</h2>
+      <p class="text-neutral-600">Proses sewa yang mudah dan cepat, hanya 4 langkah!</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div class="text-center bg-white p-5 rounded-xl shadow">
+        <div class="text-2xl text-blue-600">🔍</div>
+        <h4 class="font-semibold mt-1">Pilih Peralatan</h4>
+        <p class="text-neutral-600">Browse dan pilih peralatan yang Anda butuhkan dari katalog kami</p>
+      </div>
+      <div class="text-center bg-white p-5 rounded-xl shadow">
+        <div class="text-2xl text-blue-600">🛒</div>
+        <h4 class="font-semibold mt-1">Tambah ke Keranjang</h4>
+        <p class="text-neutral-600">Masukkan barang ke keranjang dan tentukan durasi sewa</p>
+      </div>
+      <div class="text-center bg-white p-5 rounded-xl shadow">
+        <div class="text-2xl text-blue-600">📅</div>
+        <h4 class="font-semibold mt-1">Tentukan Jadwal</h4>
+        <p class="text-neutral-600">Pilih tanggal ambil dan tanggal kembali sesuai kebutuhan</p>
+      </div>
+      <div class="text-center bg-white p-5 rounded-xl shadow">
+        <div class="text-2xl text-blue-600">✅</div>
+        <h4 class="font-semibold mt-1">Checkout & Ambil</h4>
+        <p class="text-neutral-600">Selesaikan pembayaran lalu ambil/terima pesanan Anda</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="text-center">
+      <h2 class="text-2xl font-semibold">Brand Terpercaya</h2>
+      <p class="text-neutral-600">Dipilih dari merek terbaik untuk pengalaman terbaik</p>
+    </div>
+    <style>
+      .brandV-wrap{ height:156px; overflow:hidden; position:relative; margin-top:16px; }
+      .brandV-wrap::before,.brandV-wrap::after{ content:""; position:absolute; left:0; right:0; height:28px; z-index:2; pointer-events:none; }
+      .brandV-wrap::before{ top:0; background:linear-gradient(to bottom, #ffffff, rgba(255,255,255,0)); }
+      .brandV-wrap::after{ bottom:0; background:linear-gradient(to top, #ffffff, rgba(255,255,255,0)); }
+      .brandV-track{ display:flex; flex-direction:column; gap:12px; will-change:transform; animation: brandVScroll var(--v-duration, 18s) linear infinite; }
+      @keyframes brandVScroll{ from{ transform: translateY(0); } to{ transform: translateY(calc(-1 * var(--v-distance, 0px))); } }
+    </style>
+    <div class="mt-4 brandV-wrap mx-auto max-w-sm">
+      <div class="brandV-track" id="brandVTrack">
+        <div class="brandV-set" id="brandVSet">
+          <% const baseOrderV = ['AREI','CONSINA','DEUTER','EIGER','OSPREY'];
+             const orderedV = (brands||[]).sort((a,b)=>{
+               const ai = baseOrderV.indexOf(String(a.name||'').toUpperCase());
+               const bi = baseOrderV.indexOf(String(b.name||'').toUpperCase());
+               return (ai===-1?999:ai)-(bi===-1?999:bi);
+             });
+             orderedV.forEach(function(b){ %>
+              <div class="h-20 rounded-xl border border-neutral-200 bg-white px-6 flex items-center justify-center shadow-sm">
+                <img src="<%= b.image %>" alt="<%= b.name %>" class="h-12 object-contain" />
+              </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Search filter kategori (client-side)
+  (function(){
+    const input = document.getElementById('category-search');
+    if(!input) return;
+
+    const cards = Array.from(document.querySelectorAll('[data-category-card]'));
+    function applyFilter(){
+      const q = (input.value || '').toLowerCase().trim();
+      cards.forEach(card => {
+        const text = (card.getAttribute('data-search-text') || '').toLowerCase();
+        const featured = (card.getAttribute('data-featured') || 'false') === 'true';
+        if (!q) {
+          card.style.display = featured ? '' : 'none';
+        } else {
+          card.style.display = text.includes(q) ? '' : 'none';
+        }
+      });
+    }
+    input.addEventListener('input', applyFilter);
+    applyFilter();
+  })();
+
+  (function(){
+    var vTrack = document.getElementById('brandVTrack');
+    var vSet = document.getElementById('brandVSet');
+    if (!vTrack || !vSet) return;
+    var clone = vSet.cloneNode(true);
+    clone.removeAttribute('id');
+    vTrack.appendChild(clone);
+    var gap = 12;
+    var distance = vSet.scrollHeight + gap;
+    vTrack.style.setProperty('--v-distance', distance + 'px');
+    vTrack.style.setProperty('--v-duration', '18s');
+  })();
+</script>

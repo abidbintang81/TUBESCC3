@@ -1,0 +1,75 @@
+<% layout('layout') %>
+<div class="max-w-7xl mx-auto px-6 py-8">
+  <div class="mb-6 text-center">
+    <h1 class="text-3xl font-bold">History Sewa</h1>
+    <p class="text-neutral-600">Cari berdasarkan kode pesanan</p>
+  </div>
+  <form method="GET" action="/history" class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm mb-6">
+    <div class="flex items-end gap-3">
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-neutral-700">Kode Pesanan</label>
+        <input type="text" name="q" value="<%= q %>" class="mt-2 w-full rounded-md border-neutral-200 bg-neutral-50 p-3" placeholder="misal: ORDER-..." />
+      </div>
+      <button type="submit" class="rounded-lg px-4 py-2 bg-blue-600 text-white hover:bg-blue-700">Cari di History</button>
+    </div>
+  </form>
+
+  <% if (q) { %>
+    <% if (meta) { %>
+      <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
+        <div class="text-sm text-neutral-600 mb-2">Ringkasan Pesanan</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <div class="text-neutral-500">Kode Pesanan</div>
+            <div class="font-semibold"><%= q %></div>
+          </div>
+          <div>
+            <div class="text-neutral-500">Periode</div>
+            <div class="font-semibold"><%= meta.start_date || '-' %> s/d <%= meta.end_date || '-' %></div>
+          </div>
+        </div>
+        <% if (Array.isArray(meta.items)) { %>
+          <div class="space-y-2 mb-3">
+            <% meta.items.forEach(function(it){ %>
+              <div class="flex items-center justify-between">
+                <div><span class="text-neutral-500">Nama Produk:</span> <%= it.name || 'Item' %> <span class="text-neutral-500">— <%= it.qty || 1 %> unit × <%= it.days || 1 %> hari</span></div>
+                <div class="text-green-700">Rp <%= formatIDR(it.price || 0) %>/hari</div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+        <div class="text-neutral-700">Total: <span class="font-semibold text-green-700">Rp <%= formatIDR(meta.total || meta.total) %></span></div>
+        <% if (meta.customer || meta.customer_name) { %>
+          <div class="border-t border-neutral-100 my-4"></div>
+          <div class="text-sm text-neutral-600 mb-2">Data Penyewa</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+            <div><span class="text-neutral-500">Nama</span><div class="font-semibold"><%= (meta.customer?.name) || meta.customer_name || '-' %></div></div>
+            <div><span class="text-neutral-500">No. HP</span><div class="font-semibold"><%= (meta.customer?.phone) || meta.customer_phone || '-' %></div></div>
+            <div><span class="text-neutral-500">Email</span><div class="font-semibold"><%= (meta.customer?.email) || meta.customer_email || '-' %></div></div>
+            <div class="sm:col-span-2"><span class="text-neutral-500">Alamat</span><div class="font-semibold"><%= (meta.customer?.address) || meta.customer_address || '-' %></div></div>
+          </div>
+        <% } %>
+      </div>
+    <% } else if (midtrans) { %>
+      <div class="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm">
+        <div class="text-sm text-neutral-600 mb-2">Data dari Midtrans</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div>
+            <div class="text-neutral-500">Kode Pesanan</div>
+            <div class="font-semibold"><%= midtrans.order_id || q %></div>
+          </div>
+          <div>
+            <div class="text-neutral-500">Status</div>
+            <div class="font-semibold"><%= (midtrans.transaction_status||'-').toUpperCase() %></div>
+          </div>
+          <div>
+            <div class="text-neutral-500">Total</div>
+            <div class="font-semibold text-green-700">Rp <%= formatIDR(midtrans.gross_amount || 0) %></div>
+          </div>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="text-center text-neutral-600">Tidak ditemukan data untuk kode: <strong><%= q %></strong></div>
+    <% } %>
+  <% } %>
+</div>
